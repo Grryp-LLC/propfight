@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { formatCityState, formatStreetAddress } from "@/lib/address";
 import { query } from "@/lib/db";
+import { getCurrentUser, isPro, hasPacketPurchase } from "@/lib/auth";
 import {
   findComparables,
   calculateProtestValue,
@@ -14,6 +15,24 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+
+  // The protest packet is a paid deliverable: Pro subscription or a
+  // one-time packet purchase for this specific property.
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.redirect(
+      new URL(
+        `/login?next=${encodeURIComponent(`/property/${id}`)}`,
+        _request.url
+      )
+    );
+  }
+  const entitled = isPro(user) || (await hasPacketPurchase(user.id, id));
+  if (!entitled) {
+    return NextResponse.redirect(
+      new URL(`/property/${id}?packet=locked`, _request.url)
+    );
+  }
 
   const propResult = await query(
     `SELECT p.*, pv.year, pv.land_value, pv.improvement_value,

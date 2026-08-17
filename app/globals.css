@@ -1,1 +1,73 @@
 @import "tailwindcss";
+
+@theme {
+  /* Surfaces */
+  --color-paper: #f9f9f7;
+  --color-surface: #fcfcfb;
+  --color-line: #e1e0d9;
+  --color-line-soft: #eceae4;
+
+  /* Ink */
+  --color-ink: #101f33;
+  --color-body: #52514e;
+  --color-muted: #898781;
+
+  /* Brand */
+  --color-brand: #1c5cab;
+  --color-brand-deep: #104281;
+  --color-accent: #2a78d6;
+  --color-accent-soft: #cde2fb;
+  --color-accent-wash: #eef4fc;
+
+  /* Semantic */
+  --color-good: #0ca30c;
+  --color-good-text: #006300;
+  --color-good-wash: #f0faf0;
+  --color-bad: #d03b3b;
+  --color-bad-wash: #fbf1f1;
+  --color-warn: #eda100;
+  --color-warn-wash: #fdf6e7;
+
+  /* Viz series (validated palette) */
+  --color-viz-1: #2a78d6;
+  --color-viz-2: #eb6834;
+  --color-viz-red: #e34948;
+  --color-viz-gray: #c3c2b7;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+/* Ambient hero background: slow-drifting wave layers */
+@keyframes pf-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.pf-waves-animated .pf-wave-1 {
+  animation: pf-drift 36s linear infinite;
+}
+.pf-waves-animated .pf-wave-2 {
+  animation: pf-drift 24s linear infinite reverse;
+}
+.pf-waves-animated .pf-wave-3 {
+  animation: pf-drift 48s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-waves-animated .pf-wave-1,
+  .pf-waves-animated .pf-wave-2,
+  .pf-waves-animated .pf-wave-3 {
+    animation: none;
+  }
+}
