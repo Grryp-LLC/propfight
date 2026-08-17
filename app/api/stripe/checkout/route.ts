@@ -57,7 +57,13 @@ export async function POST(request: NextRequest) {
   }
 
   if (body.plan) {
-    if (body.plan !== "pro_monthly" && body.plan !== "pro_annual") {
+    const validPlans: PlanId[] = [
+      "pro_monthly",
+      "pro_annual",
+      "agent_monthly",
+      "agent_annual",
+    ];
+    if (!validPlans.includes(body.plan)) {
       return NextResponse.json({ error: "Unknown plan" }, { status: 400 });
     }
     const priceId = priceIdForPlan(body.plan);

@@ -36,7 +36,7 @@ export async function GET(
 
   const propResult = await query(
     `SELECT p.*, pv.year, pv.land_value, pv.improvement_value,
-            pv.total_appraised, pv.market_value
+            pv.total_appraised, pv.market_value, pv.total_taxable
      FROM properties p
      LEFT JOIN property_values pv ON p.property_id = pv.property_id
      WHERE p.property_id = $1
@@ -99,6 +99,39 @@ export async function GET(
 
   const property = row;
   const latestValue = { year: row.year, total_appraised: row.total_appraised };
+
+  // Market-estimate variance (Zillow-style AVM vs. the county's figure)
+  const avmResult = await query(
+    `SELECT source, estimate, estimate_date FROM avm_estimates
+     WHERE property_id = $1 ORDER BY estimate_date DESC LIMIT 1`,
+    [id]
+  );
+  const avm = avmResult.rows[0] || null;
+  const taxableFigure = Number(row.total_taxable) || Number(row.total_appraised) || 0;
+  const avmEstimate = avm ? Number(avm.estimate) : 0;
+  const avmVariancePct =
+    avm && avmEstimate > 0 && taxableFigure > 0
+      ? ((taxableFigure - avmEstimate) / avmEstimate) * 100
+      : null;
+  const avmSourceLabel =
+    avm?.source === "redfin" ? "Redfin Estimate" : avm?.source === "zillow" ? "Zillow Estimate" : "Market Estimate";
+
+  // Recent sold comps for the market-value argument
+  const salesResult = await query(
+    `SELECT address, sale_price, sale_date, sqft
+     FROM market_sales
+     WHERE zip = $1 AND sale_price > 0 AND sqft > 0
+       AND sqft BETWEEN $2 * 0.75 AND $2 * 1.25
+       AND sale_date >= NOW() - INTERVAL '18 months'
+     ORDER BY sale_date DESC LIMIT 12`,
+    [row.situs_zip, subject.improvement_sqft || 0]
+  );
+  const recentSales = salesResult.rows as {
+    address: string;
+    sale_price: string;
+    sale_date: string;
+    sqft: number;
+  }[];
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -185,6 +218,34 @@ export async function GET(
     </tbody>
   </table>
   <p style="font-size:13px;color:#666;margin-top:8px;">Median $/sqft: ${formatPerSqft(analysis.medianCompPPSF)} | Mean $/sqft: ${formatPerSqft(analysis.meanCompPPSF)}</p>
+  ` : ""}
+  ${avm && avmVariancePct !== null ? `
+  <h2>Basis of Protest: Market Value (Tax Code &sect;41.43(a))</h2>
+  <div class="basis">
+    <p>The district's ${latestValue.year} figure of <strong>${formatCurrency(taxableFigure)}</strong> exceeds the
+    property's current independent market estimate:</p>
+    <p style="margin-top:12px;"><strong>${avmSourceLabel}:</strong> ${formatCurrency(avmEstimate)}
+      <span style="color:#666;">(as of ${new Date(avm.estimate_date).toLocaleDateString("en-US", { month: "long", year: "numeric" })})</span></p>
+    <p><strong>County figure vs. market estimate:</strong> ${avmVariancePct > 0 ? "+" : ""}${avmVariancePct.toFixed(1)}%
+      (${formatCurrency(Math.abs(taxableFigure - avmEstimate))} ${avmVariancePct > 0 ? "above" : "below"} the estimate)</p>
+    <p style="margin-top:8px;font-size:13px;color:#666;">Automated valuation estimates are statistical indicators of
+    market value, offered as corroborating evidence alongside the comparable sales below.</p>
+  </div>
+  ` : ""}
+  ${recentSales.length >= 3 ? `
+  <h2>Recent Comparable Sales (last 18 months)</h2>
+  <table>
+    <thead><tr><th>Address</th><th>Sale Date</th><th>Sq Ft</th><th>Sale Price</th><th>$/Sq Ft</th></tr></thead>
+    <tbody>
+      ${recentSales.map((s) => `<tr>
+        <td>${s.address}</td>
+        <td class="num">${s.sale_date ? new Date(s.sale_date).toLocaleDateString() : "--"}</td>
+        <td class="num">${s.sqft.toLocaleString()}</td>
+        <td class="num">${formatCurrency(Number(s.sale_price))}</td>
+        <td class="num">${formatPerSqft(Number(s.sale_price) / s.sqft)}</td>
+      </tr>`).join("")}
+    </tbody>
+  </table>
   ` : ""}
   <h2>Filing Instructions</h2>
   <ol style="padding-left:20px;margin:12px 0;">

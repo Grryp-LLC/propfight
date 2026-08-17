@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { query } from "@/lib/db";
-import { getStripe, stripeEnabled } from "@/lib/stripe";
+import { getStripe, stripeEnabled, tierForPriceId } from "@/lib/stripe";
 
 /**
  * Stripe webhook handler. Configure the endpoint in the Stripe dashboard to
@@ -104,7 +104,8 @@ async function applySubscription(
 
   const status = subscription.status;
   const activeStates = ["active", "trialing", "past_due"];
-  const plan = activeStates.includes(status) ? "pro" : "free";
+  const tier = tierForPriceId(subscription.items?.data?.[0]?.price?.id);
+  const plan = activeStates.includes(status) ? tier : "free";
 
   const periodEndUnix = subscription.items?.data?.[0]?.current_period_end;
   const periodEnd = periodEndUnix

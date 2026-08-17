@@ -13,6 +13,7 @@ interface MeUser {
   name: string | null;
   plan: string;
   isPro: boolean;
+  isAgent: boolean;
 }
 
 interface SavedRow {
@@ -64,6 +65,43 @@ export default function DashboardPage() {
       method: "DELETE",
     });
     setSaved((prev) => prev.filter((s) => s.property_id !== propertyId));
+  }
+
+  const [bulkText, setBulkText] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkResult, setBulkResult] = useState("");
+
+  async function bulkImport() {
+    const addresses = bulkText
+      .split("\n")
+      .map((a) => a.trim())
+      .filter(Boolean);
+    if (addresses.length === 0) return;
+    setBulkBusy(true);
+    setBulkResult("");
+    try {
+      const res = await fetch("/api/saved/bulk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ addresses }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBulkResult(data.error || "Bulk import failed.");
+        return;
+      }
+      setBulkResult(
+        `Matched ${data.matchedCount} of ${data.matchedCount + data.unmatchedCount} addresses.` +
+          (data.unmatchedCount > 0
+            ? ` Not found: ${data.unmatched.slice(0, 5).join("; ")}${data.unmatchedCount > 5 ? "…" : ""}`
+            : "")
+      );
+      setBulkText("");
+      const savedRes = await fetch("/api/saved");
+      if (savedRes.ok) setSaved((await savedRes.json()).saved || []);
+    } finally {
+      setBulkBusy(false);
+    }
   }
 
   if (loading || !user) {
@@ -120,20 +158,64 @@ export default function DashboardPage() {
             Add a property to track
           </h2>
           <SearchBox size="md" />
+
+          {user.isAgent && (
+            <div className="mt-5 pt-5 border-t border-line-soft">
+              <h3 className="text-sm font-bold text-ink mb-1">
+                Bulk import{" "}
+                <span className="text-xs font-semibold text-brand uppercase tracking-wider ml-1">
+                  Agent
+                </span>
+              </h3>
+              <p className="text-xs text-muted mb-3">
+                Paste up to 100 addresses, one per line — we&apos;ll match and
+                track every one we find.
+              </p>
+              <textarea
+                value={bulkText}
+                onChange={(e) => setBulkText(e.target.value)}
+                rows={4}
+                placeholder={"123 Santa Fe Dr\n456 Oak St\n789 Bethel Rd"}
+                className="w-full px-4 py-3 rounded-lg border border-line bg-surface text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+              <div className="mt-2 flex items-center gap-3 flex-wrap">
+                <button
+                  onClick={bulkImport}
+                  disabled={bulkBusy || !bulkText.trim()}
+                  className="px-4 py-2 bg-brand text-white text-sm font-semibold rounded-lg hover:bg-brand-deep transition-colors disabled:opacity-50"
+                >
+                  {bulkBusy ? "Matching…" : "Import addresses"}
+                </button>
+                {bulkResult && (
+                  <p className="text-xs text-body">{bulkResult}</p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Saved properties */}
         <div className="mt-6 bg-surface border border-line rounded-2xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-line flex items-center justify-between">
+          <div className="px-6 py-4 border-b border-line flex items-center justify-between gap-3 flex-wrap">
             <h2 className="font-bold text-ink">Tracked properties</h2>
-            {!user.isPro && saved.length >= 1 && (
-              <Link
-                href="/pricing"
-                className="text-sm font-semibold text-brand hover:underline"
-              >
-                Upgrade for unlimited →
-              </Link>
-            )}
+            <div className="flex items-center gap-4">
+              {user.isAgent && saved.length > 0 && (
+                <a
+                  href="/api/saved/export"
+                  className="text-sm font-semibold text-brand hover:underline"
+                >
+                  Export CSV
+                </a>
+              )}
+              {!user.isPro && saved.length >= 1 && (
+                <Link
+                  href="/pricing"
+                  className="text-sm font-semibold text-brand hover:underline"
+                >
+                  Upgrade for unlimited →
+                </Link>
+              )}
+            </div>
           </div>
 
           {saved.length === 0 ? (

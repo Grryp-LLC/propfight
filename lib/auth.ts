@@ -84,10 +84,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   return (result.rows[0] as SessionUser) ?? null;
 }
 
-/** Pro entitlement: active/trialing sub, with a grace window on period end. */
-export function isPro(user: SessionUser | null): boolean {
-  if (!user) return false;
-  if (user.plan !== "pro") return false;
+function hasActiveSubscription(user: SessionUser): boolean {
   if (
     user.subscription_status &&
     !["active", "trialing", "past_due"].includes(user.subscription_status)
@@ -101,6 +98,20 @@ export function isPro(user: SessionUser | null): boolean {
     }
   }
   return true;
+}
+
+/** Pro entitlement (Agent includes everything Pro does). */
+export function isPro(user: SessionUser | null): boolean {
+  if (!user) return false;
+  if (user.plan !== "pro" && user.plan !== "agent") return false;
+  return hasActiveSubscription(user);
+}
+
+/** Agent-tier entitlement: bulk import, CSV export. */
+export function isAgent(user: SessionUser | null): boolean {
+  if (!user) return false;
+  if (user.plan !== "agent") return false;
+  return hasActiveSubscription(user);
 }
 
 /** Has this user bought a one-time protest packet for the property? */

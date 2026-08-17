@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, isPro } from "@/lib/auth";
+import { getCurrentUser, isPro, isAgent } from "@/lib/auth";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -13,6 +13,7 @@ export async function GET() {
       name: user.name,
       plan: user.plan,
       isPro: isPro(user),
+      isAgent: isAgent(user),
       subscription_status: user.subscription_status,
       current_period_end: user.current_period_end,
     },

@@ -17,13 +17,18 @@ export function getStripe(): Stripe {
   return client;
 }
 
-export type PlanId = "pro_monthly" | "pro_annual";
+export type PlanId =
+  | "pro_monthly"
+  | "pro_annual"
+  | "agent_monthly"
+  | "agent_annual";
 
 export interface PlanConfig {
   id: PlanId;
   label: string;
   priceEnv: string;
   interval: "month" | "year";
+  tier: "pro" | "agent";
 }
 
 export const PLANS: Record<PlanId, PlanConfig> = {
@@ -32,17 +37,43 @@ export const PLANS: Record<PlanId, PlanConfig> = {
     label: "PropFight Pro (Monthly)",
     priceEnv: "STRIPE_PRICE_PRO_MONTHLY",
     interval: "month",
+    tier: "pro",
   },
   pro_annual: {
     id: "pro_annual",
     label: "PropFight Pro (Annual)",
     priceEnv: "STRIPE_PRICE_PRO_ANNUAL",
     interval: "year",
+    tier: "pro",
+  },
+  agent_monthly: {
+    id: "agent_monthly",
+    label: "PropFight Agent (Monthly)",
+    priceEnv: "STRIPE_PRICE_AGENT_MONTHLY",
+    interval: "month",
+    tier: "agent",
+  },
+  agent_annual: {
+    id: "agent_annual",
+    label: "PropFight Agent (Annual)",
+    priceEnv: "STRIPE_PRICE_AGENT_ANNUAL",
+    interval: "year",
+    tier: "agent",
   },
 };
 
 export function priceIdForPlan(plan: PlanId): string | null {
   return process.env[PLANS[plan].priceEnv] || null;
+}
+
+/** Maps a Stripe price id back to a plan tier ("pro" | "agent"). */
+export function tierForPriceId(priceId: string | null | undefined): "pro" | "agent" {
+  if (priceId) {
+    for (const plan of Object.values(PLANS)) {
+      if (process.env[plan.priceEnv] === priceId) return plan.tier;
+    }
+  }
+  return "pro";
 }
 
 export function packetPriceId(): string | null {

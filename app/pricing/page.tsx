@@ -8,32 +8,35 @@ const FEATURES_TABLE: {
   label: string;
   free: string | boolean;
   pro: string | boolean;
+  agent: string | boolean;
 }[] = [
-  { label: "Address lookup & taxable value", free: true, pro: true },
-  { label: "Market estimate vs. taxable variance", free: true, pro: true },
-  { label: "County & Texas benchmark comparison", free: true, pro: true },
-  { label: "Comparable assessments", free: "3 preview comps", pro: "All comps, full addresses" },
-  { label: "Recent sales evidence", free: "3 preview sales", pro: "Complete 18-month history" },
-  { label: "Protest packet (ARB-ready)", free: false, pro: "Unlimited, every property" },
-  { label: "Tracked properties", free: "1", pro: "Unlimited" },
-  { label: "Valuation history charts", free: true, pro: true },
+  { label: "Address lookup & taxable value", free: true, pro: true, agent: true },
+  { label: "Market estimate vs. taxable variance", free: true, pro: true, agent: true },
+  { label: "County & Texas benchmark comparison", free: true, pro: true, agent: true },
+  { label: "Comparable assessments", free: "3 preview comps", pro: "All comps", agent: "All comps" },
+  { label: "Recent sales evidence", free: "3 preview sales", pro: "Full history", agent: "Full history" },
+  { label: "Protest packet (ARB-ready)", free: false, pro: "Unlimited", agent: "Unlimited" },
+  { label: "Tracked properties", free: "1", pro: "Unlimited", agent: "Unlimited" },
+  { label: "New-value & deadline email alerts", free: false, pro: true, agent: true },
+  { label: "Bulk import (paste 100 addresses)", free: false, pro: false, agent: true },
+  { label: "Portfolio CSV export", free: false, pro: false, agent: true },
 ];
 
 export default function PricingPage() {
   const [interval, setInterval] = useState<"month" | "year">("year");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"pro" | "agent" | null>(null);
   const [error, setError] = useState("");
   const router = useRouter();
 
-  async function subscribe() {
-    setBusy(true);
+  async function subscribe(tier: "pro" | "agent") {
+    setBusy(tier);
     setError("");
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          plan: interval === "month" ? "pro_monthly" : "pro_annual",
+          plan: `${tier}_${interval === "month" ? "monthly" : "annual"}`,
         }),
       });
       const data = await res.json();
@@ -49,7 +52,7 @@ export default function PricingPage() {
     } catch {
       setError("Checkout is unavailable right now.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -100,7 +103,7 @@ export default function PricingPage() {
         </div>
 
         {/* Plan cards */}
-        <div className="mt-10 grid md:grid-cols-3 gap-6 max-w-5xl mx-auto items-stretch">
+        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto items-stretch">
           {/* Free */}
           <div className="bg-surface border border-line rounded-2xl p-7 flex flex-col">
             <p className="text-sm font-bold uppercase tracking-wider text-muted">
@@ -152,11 +155,43 @@ export default function PricingPage() {
               <li>✓ Priority data refresh for tracked homes</li>
             </ul>
             <button
-              onClick={subscribe}
-              disabled={busy}
+              onClick={() => subscribe("pro")}
+              disabled={busy !== null}
               className="mt-7 px-5 py-3 bg-brand text-white rounded-lg text-sm font-semibold hover:bg-brand-deep transition-colors disabled:opacity-50"
             >
-              {busy ? "Redirecting…" : "Get Pro"}
+              {busy === "pro" ? "Redirecting…" : "Get Pro"}
+            </button>
+          </div>
+
+          {/* Agent */}
+          <div className="bg-surface border border-line rounded-2xl p-7 flex flex-col">
+            <p className="text-sm font-bold uppercase tracking-wider text-muted">
+              Agent
+            </p>
+            <p className="mt-3 text-4xl font-extrabold text-ink">
+              {interval === "month" ? "$29" : "$249"}
+              <span className="text-lg font-semibold text-body">
+                /{interval === "month" ? "mo" : "yr"}
+              </span>
+            </p>
+            <p className="mt-1 text-sm text-body">
+              for investors, agents & landlords
+            </p>
+            <ul className="mt-6 space-y-2.5 text-sm text-body flex-1">
+              <li>✓ Everything in Pro</li>
+              <li>
+                ✓ <strong className="text-ink">Bulk import</strong> — paste 100
+                addresses at once
+              </li>
+              <li>✓ Portfolio CSV export with variance</li>
+              <li>✓ Client-ready packets for every property</li>
+            </ul>
+            <button
+              onClick={() => subscribe("agent")}
+              disabled={busy !== null}
+              className="mt-7 px-5 py-3 border border-brand text-brand rounded-lg text-sm font-semibold hover:bg-accent-wash transition-colors disabled:opacity-50"
+            >
+              {busy === "agent" ? "Redirecting…" : "Get Agent"}
             </button>
           </div>
 
@@ -199,41 +234,39 @@ export default function PricingPage() {
               <thead>
                 <tr className="border-b border-line bg-paper text-ink">
                   <th className="text-left py-3 px-5 font-semibold">Feature</th>
-                  <th className="text-center py-3 px-3 font-semibold w-32">
+                  <th className="text-center py-3 px-3 font-semibold w-28">
                     Free
                   </th>
-                  <th className="text-center py-3 px-3 font-semibold w-40 text-brand">
+                  <th className="text-center py-3 px-3 font-semibold w-28 text-brand">
                     Pro
+                  </th>
+                  <th className="text-center py-3 px-3 font-semibold w-28">
+                    Agent
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {FEATURES_TABLE.map((row) => (
-                  <tr
-                    key={row.label}
-                    className="border-b border-line-soft last:border-0"
-                  >
-                    <td className="py-3 px-5 text-body">{row.label}</td>
-                    <td className="py-3 px-3 text-center text-body">
-                      {row.free === true ? (
-                        <span className="text-good-text font-bold">✓</span>
-                      ) : row.free === false ? (
-                        <span className="text-muted">—</span>
-                      ) : (
-                        <span className="text-xs">{row.free}</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 text-center text-body">
-                      {row.pro === true ? (
-                        <span className="text-good-text font-bold">✓</span>
-                      ) : (
-                        <span className="text-xs font-medium text-ink">
-                          {row.pro}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {FEATURES_TABLE.map((row) => {
+                  const cell = (v: string | boolean) =>
+                    v === true ? (
+                      <span className="text-good-text font-bold">✓</span>
+                    ) : v === false ? (
+                      <span className="text-muted">—</span>
+                    ) : (
+                      <span className="text-xs font-medium text-ink">{v}</span>
+                    );
+                  return (
+                    <tr
+                      key={row.label}
+                      className="border-b border-line-soft last:border-0"
+                    >
+                      <td className="py-3 px-5 text-body">{row.label}</td>
+                      <td className="py-3 px-3 text-center">{cell(row.free)}</td>
+                      <td className="py-3 px-3 text-center">{cell(row.pro)}</td>
+                      <td className="py-3 px-3 text-center">{cell(row.agent)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

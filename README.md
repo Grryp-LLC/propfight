@@ -19,11 +19,29 @@ averages, and generates an ARB-ready protest packet.
 
 - **Free** — variance lookups, benchmarks, 3-comp preview, 1 tracked property
 - **Pro** — $9/mo or $79/yr: all comps, full sales evidence, unlimited protest
-  packets and tracked properties
+  packets and tracked properties, email alerts
+- **Agent** — $29/mo or $249/yr: everything in Pro plus bulk address import
+  (100 at a time) and portfolio CSV export — built for investors and agents
 - **Single packet** — $29 one-time per property, no subscription
 
 Payments run through Stripe Checkout (subscriptions + one-time payments),
 with entitlements enforced server-side and synced by webhook.
+
+### Email alerts
+
+A daily cron (`/api/cron/alerts`, scheduled in `vercel.json`, authenticated
+with `CRON_SECRET`) sends two Resend-powered emails to users who track
+properties:
+
+- **New value posted** — when the county's new tax-year figure appears for a
+  tracked home (first sighting is stored silently as a baseline, so new
+  signups aren't blasted).
+- **Protest-season deadline** — one email per user per year (Mar 25–May 15)
+  listing their tracked homes currently taxed above market estimate. This is
+  the main conversion driver.
+
+Set `RESEND_API_KEY`, `EMAIL_FROM`, and `CRON_SECRET`; without them the job
+no-ops. Test with `GET /api/cron/alerts?dry=1`.
 
 ## Tech Stack
 
@@ -94,9 +112,12 @@ Two feeds power the variance engine:
   roll exports** (certified roll CSV/fixed-width files) on their websites —
   Tarrant, Dallas, Denton, Collin and Travis all do. Importing a certified
   roll is dramatically faster and more reliable than scraping, and it's
-  public record. The Texas Comptroller's PTAD also publishes statewide
-  studies useful for benchmarks. Write one importer per CAD export format
-  and insert into `properties` / `property_values` (set `county`).
+  public record. Use `scraper/cad_roll_import.py` with a small JSON column
+  mapping per CAD (see the script docstring):
+
+  ```bash
+  python scraper/cad_roll_import.py --file tarrant_roll.csv --mapping tarrant.json --dry-run
+  ```
 
 ### 2. Market estimates (AVM)
 
