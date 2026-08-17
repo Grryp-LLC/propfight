@@ -1,179 +1,286 @@
-"use client";
+import Link from "next/link";
+import SearchBox from "@/components/SearchBox";
+import AmbientBackground from "@/components/AmbientBackground";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+const FEATURES = [
+  {
+    title: "Market vs. taxable variance",
+    body: "We line up your home's Zillow-style market estimate against the appraisal district's taxable figure and show the gap in dollars and percent.",
+    icon: "M3 17l5-6 4 3 6-8",
+  },
+  {
+    title: "County & state benchmarks",
+    body: "See whether your variance is normal for your county — and how your county compares to the rest of Texas.",
+    icon: "M4 19V9m6 10V5m6 14v-7",
+  },
+  {
+    title: "Comparable properties",
+    body: "Assessed $/sqft for similar homes in your subdivision — the core evidence for an unequal-appraisal protest.",
+    icon: "M3 10l7-6 7 6v9H3v-9",
+  },
+  {
+    title: "Recent sales evidence",
+    body: "Actual sold prices for comparable homes near you over the last 18 months, to argue market value directly.",
+    icon: "M12 7v5l3 3M21 12a9 9 0 11-18 0 9 9 0 0118 0",
+  },
+  {
+    title: "Ready-to-file protest packet",
+    body: "A clean, printable packet citing Texas Tax Code §41.43(b)(3) with your comps and suggested value — built in one click.",
+    icon: "M7 3h7l4 4v14H7V3m7 0v4h4",
+  },
+  {
+    title: "Portfolio tracking",
+    body: "Save every property you own or manage, and watch valuations and variances in one dashboard, year over year.",
+    icon: "M4 5h16v4H4V5m0 6h16v8H4v-8",
+  },
+];
+
+const FAQS = [
+  {
+    q: "Where does the data come from?",
+    a: "Appraised and taxable values come from county appraisal district public records. Market estimates are third-party automated valuations (e.g. Zillow or Redfin estimates) refreshed on a schedule. Neither is an appraisal — they're the two numbers everyone argues about, side by side.",
+  },
+  {
+    q: "What does the variance actually tell me?",
+    a: "If the county's taxable value is well above the market estimate, you may be over-assessed and have a strong case to protest. If it's below, protesting could be counterproductive. The county and state averages tell you whether your gap is unusual.",
+  },
+  {
+    q: "Is protesting really worth it?",
+    a: "The majority of Texas protests that go to an informal or formal hearing produce a reduction. On a typical home, knocking $30–50k off the assessed value saves several hundred dollars a year, every year.",
+  },
+  {
+    q: "Do I need a lawyer or a tax agent?",
+    a: "No. Texas homeowners can protest for free on their own. PropFight gives you the same kind of comp-based evidence packet the paid firms bring — without handing over 30–50% of your savings.",
+  },
+  {
+    q: "Which counties are covered?",
+    a: "Parker County is fully covered today, with more Texas counties rolling out. County-level benchmark data is available across our whole dataset — check the County Rankings page.",
+  },
+];
 
 export default function Home() {
-  const [address, setAddress] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const router = useRouter();
-
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (!address.trim()) return;
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch(
-        `/api/property/search?address=${encodeURIComponent(address.trim())}`
-      );
-      const data = await res.json();
-      if (data.results && data.results.length > 0) {
-        if (data.results.length === 1) {
-          router.push(`/property/${data.results[0].property_id}`);
-        } else {
-          router.push(`/search?address=${encodeURIComponent(address.trim())}`);
-        }
-      } else {
-        setError(
-          "No properties found. Try a different address or check your spelling."
-        );
-      }
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
-    <main className="min-h-screen bg-white">
-      {/* Nav */}
-      <nav className="border-b border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <span className="text-xl font-bold text-gray-900">
-            Prop<span className="text-[#1a56db]">Fight</span>
-          </span>
-          <a
-            href="/about"
-            className="text-sm text-gray-600 hover:text-gray-900"
-          >
-            How It Works
-          </a>
-        </div>
-      </nav>
-
+    <main>
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-4 pt-20 pb-16 text-center">
-        <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 tracking-tight">
-          Is Your Property{" "}
-          <span className="text-[#dc2626]">Overappraised</span>?
-        </h1>
-        <p className="mt-6 text-xl text-gray-600 max-w-2xl mx-auto">
-          Texas homeowners can save hundreds -- even thousands -- per year by
-          protesting their property tax appraisal. Find out if you&apos;re
-          paying too much.
-        </p>
+      <section className="relative overflow-hidden">
+        <AmbientBackground />
+        <div className="relative max-w-6xl mx-auto px-4 pt-16 sm:pt-24 pb-24 text-center">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand bg-accent-wash border border-accent-soft rounded-full px-3 py-1">
+            Texas property tax intelligence
+          </p>
+          <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-ink leading-[1.05]">
+            The market says one number.
+            <br />
+            The county taxes you on{" "}
+            <span className="text-bad">another</span>.
+          </h1>
+          <p className="mt-6 text-lg sm:text-xl text-body max-w-2xl mx-auto">
+            PropFight compares your home&apos;s market estimate to the appraisal
+            district&apos;s taxable value, benchmarks the gap against your
+            county and the state — and arms you to protest if you&apos;re
+            paying too much.
+          </p>
 
-        <form
-          onSubmit={handleSearch}
-          className="mt-10 max-w-xl mx-auto flex gap-3"
-        >
-          <input
-            type="text"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="Enter your address (e.g. 123 Main St)"
-            className="flex-1 px-5 py-4 rounded-lg border border-gray-300 text-lg focus:outline-none focus:ring-2 focus:ring-[#1a56db] focus:border-transparent"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="px-8 py-4 bg-[#1a56db] text-white font-semibold rounded-lg hover:bg-[#1544b8] transition-colors disabled:opacity-50"
-          >
-            {loading ? "Searching..." : "Search"}
-          </button>
-        </form>
-        {error && <p className="mt-4 text-[#dc2626] text-sm">{error}</p>}
+          <div className="mt-10 max-w-xl mx-auto">
+            <SearchBox size="lg" />
+            <p className="mt-3 text-xs text-muted">
+              Free lookup · No account needed to see your variance
+            </p>
+          </div>
+        </div>
       </section>
 
-      {/* How It Works */}
-      <section className="bg-gray-50 py-16">
+      {/* Example variance strip */}
+      <section className="max-w-6xl mx-auto px-4 pb-16">
+        <div className="bg-surface border border-line rounded-2xl shadow-sm p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-5 text-center">
+            What a report shows — example home
+          </p>
+          <div className="grid sm:grid-cols-3 gap-6 text-center">
+            <div>
+              <p className="text-sm text-body">Market estimate</p>
+              <p className="mt-1 text-3xl font-extrabold text-ink">$412,000</p>
+              <p className="mt-1 text-xs text-muted">Zillow-style AVM</p>
+            </div>
+            <div>
+              <p className="text-sm text-body">County taxable value</p>
+              <p className="mt-1 text-3xl font-extrabold text-ink">$448,500</p>
+              <p className="mt-1 text-xs text-muted">Appraisal district</p>
+            </div>
+            <div>
+              <p className="text-sm text-body">Variance</p>
+              <p className="mt-1 text-3xl font-extrabold text-bad">+8.9%</p>
+              <p className="mt-1 text-xs text-muted">
+                vs. county avg +2.1% · potential protest case
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="bg-surface border-y border-line py-16">
         <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
-            How PropFight Works
+          <h2 className="text-3xl font-extrabold tracking-tight text-center text-ink">
+            Three steps to a fair tax bill
           </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="bg-white rounded-xl p-8 shadow-sm">
-              <div className="w-12 h-12 bg-[#1a56db]/10 rounded-lg flex items-center justify-center mb-4">
-                <span className="text-[#1a56db] text-2xl font-bold">1</span>
+          <div className="mt-12 grid md:grid-cols-3 gap-8">
+            {[
+              {
+                step: "1",
+                title: "Look up any home",
+                body: "Search by address. We pull the county's appraisal record and the latest market estimate for the property.",
+              },
+              {
+                step: "2",
+                title: "See the gap",
+                body: "Get the variance between market and taxable value, benchmarked against your county's and the state's averages.",
+              },
+              {
+                step: "3",
+                title: "Protest with evidence",
+                body: "Download a hearing-ready packet: comparable assessments, recent sales, and a suggested value under Texas Tax Code §41.43.",
+              },
+            ].map((item) => (
+              <div key={item.step} className="relative">
+                <div className="w-11 h-11 rounded-xl bg-brand text-white flex items-center justify-center text-lg font-extrabold shadow-sm">
+                  {item.step}
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-ink">{item.title}</h3>
+                <p className="mt-2 text-body leading-relaxed">{item.body}</p>
               </div>
-              <h3 className="text-lg font-semibold mb-2">
-                Search Your Property
-              </h3>
-              <p className="text-gray-600">
-                Enter your address and we&apos;ll pull your current appraisal
-                data from the Parker County Appraisal District.
-              </p>
-            </div>
-            <div className="bg-white rounded-xl p-8 shadow-sm">
-              <div className="w-12 h-12 bg-[#1a56db]/10 rounded-lg flex items-center justify-center mb-4">
-                <span className="text-[#1a56db] text-2xl font-bold">2</span>
-              </div>
-              <h3 className="text-lg font-semibold mb-2">
-                Compare to Neighbors
-              </h3>
-              <p className="text-gray-600">
-                We analyze comparable properties to see if your assessed value
-                per square foot is higher than similar homes.
-              </p>
-            </div>
-            <div className="bg-white rounded-xl p-8 shadow-sm">
-              <div className="w-12 h-12 bg-[#16a34a]/10 rounded-lg flex items-center justify-center mb-4">
-                <span className="text-[#16a34a] text-2xl font-bold">3</span>
-              </div>
-              <h3 className="text-lg font-semibold mb-2">
-                File Your Protest
-              </h3>
-              <p className="text-gray-600">
-                Download a ready-to-file protest packet with equity analysis to
-                present to the Appraisal Review Board.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Social Proof */}
-      <section className="py-16">
+      {/* Features */}
+      <section className="max-w-6xl mx-auto px-4 py-16">
+        <h2 className="text-3xl font-extrabold tracking-tight text-center text-ink">
+          Everything you need to argue with the county
+        </h2>
+        <p className="mt-3 text-center text-body max-w-2xl mx-auto">
+          Built for homeowners, landlords, and agents who want the numbers —
+          not a firm that keeps half the savings.
+        </p>
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {FEATURES.map((f) => (
+            <div
+              key={f.title}
+              className="bg-surface border border-line rounded-xl p-6 hover:shadow-md hover:border-accent-soft transition-all"
+            >
+              <div className="w-10 h-10 rounded-lg bg-accent-wash flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path
+                    d={f.icon}
+                    stroke="#1c5cab"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              <h3 className="mt-4 font-bold text-ink">{f.title}</h3>
+              <p className="mt-2 text-sm text-body leading-relaxed">{f.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Pricing teaser */}
+      <section className="bg-ink py-16">
         <div className="max-w-6xl mx-auto px-4 text-center">
-          <div className="grid md:grid-cols-3 gap-8">
-            <div>
-              <p className="text-4xl font-bold text-[#16a34a]">$600+</p>
-              <p className="text-gray-600 mt-2">
-                Average annual savings from a successful protest
-              </p>
-            </div>
-            <div>
-              <p className="text-4xl font-bold text-[#1a56db]">70%</p>
-              <p className="text-gray-600 mt-2">
-                Of Texas protests result in a reduction
-              </p>
-            </div>
-            <div>
-              <p className="text-4xl font-bold text-gray-900">Free</p>
-              <p className="text-gray-600 mt-2">
-                To file a protest -- no lawyer needed
-              </p>
-            </div>
+          <h2 className="text-3xl font-extrabold tracking-tight text-white">
+            Simple pricing, serious savings
+          </h2>
+          <p className="mt-3 text-white/70 max-w-xl mx-auto">
+            The free lookup shows your variance. Pro unlocks the full evidence
+            and the protest packet for every property you track.
+          </p>
+          <div className="mt-10 grid sm:grid-cols-3 gap-5 max-w-4xl mx-auto text-left">
+            {[
+              {
+                name: "Free",
+                price: "$0",
+                detail: "Variance check, county benchmarks, 1 saved property",
+              },
+              {
+                name: "Pro",
+                price: "$9/mo",
+                detail:
+                  "Full comps, sales evidence, unlimited packets & tracking",
+                highlight: true,
+              },
+              {
+                name: "Single packet",
+                price: "$29",
+                detail: "One-time protest packet for one property",
+              },
+            ].map((tier) => (
+              <div
+                key={tier.name}
+                className={`rounded-xl p-6 ${
+                  tier.highlight
+                    ? "bg-surface text-ink ring-2 ring-accent"
+                    : "bg-white/5 text-white border border-white/10"
+                }`}
+              >
+                <p className={`text-sm font-semibold ${tier.highlight ? "text-brand" : "text-white/70"}`}>
+                  {tier.name}
+                </p>
+                <p className="mt-1 text-2xl font-extrabold">{tier.price}</p>
+                <p className={`mt-2 text-sm ${tier.highlight ? "text-body" : "text-white/60"}`}>
+                  {tier.detail}
+                </p>
+              </div>
+            ))}
           </div>
+          <Link
+            href="/pricing"
+            className="mt-8 inline-block px-6 py-3 bg-accent text-white font-semibold rounded-lg hover:bg-brand transition-colors"
+          >
+            Compare plans
+          </Link>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-gray-100 py-8">
-        <div className="max-w-6xl mx-auto px-4 text-center text-sm text-gray-500">
-          <p>
-            PropFight is not affiliated with Parker County Appraisal District.
-            Data sourced from public records.
-          </p>
-          <p className="mt-2">
-            &copy; {new Date().getFullYear()} PropFight. For informational
-            purposes only -- not legal or tax advice.
-          </p>
+      {/* FAQ */}
+      <section className="max-w-3xl mx-auto px-4 py-16" id="faq">
+        <h2 className="text-3xl font-extrabold tracking-tight text-center text-ink">
+          Questions, answered
+        </h2>
+        <div className="mt-10 space-y-3">
+          {FAQS.map((faq) => (
+            <details
+              key={faq.q}
+              className="group bg-surface border border-line rounded-xl px-5 py-4"
+            >
+              <summary className="flex items-center justify-between cursor-pointer list-none font-semibold text-ink">
+                {faq.q}
+                <span className="ml-4 text-muted group-open:rotate-45 transition-transform text-xl leading-none">
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm text-body leading-relaxed">{faq.a}</p>
+            </details>
+          ))}
         </div>
-      </footer>
+      </section>
+
+      {/* Final CTA */}
+      <section className="max-w-6xl mx-auto px-4 pb-20">
+        <div className="bg-gradient-to-br from-brand to-brand-deep rounded-2xl px-6 py-12 sm:px-12 text-center shadow-lg">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Find out what the county thinks your home is worth
+          </h2>
+          <p className="mt-3 text-white/80">
+            It takes ten seconds, and the lookup is free.
+          </p>
+          <div className="mt-8 max-w-xl mx-auto">
+            <SearchBox size="lg" />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

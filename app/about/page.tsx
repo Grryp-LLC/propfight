@@ -1,148 +1,135 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "How Property Tax Protests Work - PropFight",
+  title: "How It Works",
   description:
-    "Learn how to protest your property tax appraisal in Texas and save money on your property taxes.",
+    "How PropFight compares market estimates to appraisal district taxable values, and how to protest your property tax appraisal in Texas.",
 };
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-white">
-      <nav className="border-b border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="text-xl font-bold text-gray-900">
-            Prop<span className="text-[#1a56db]">Fight</span>
-          </Link>
-          <Link
-            href="/"
-            className="text-sm text-gray-600 hover:text-gray-900"
-          >
-            Search Properties
-          </Link>
-        </div>
-      </nav>
-
+    <main className="flex-1">
       <article className="max-w-3xl mx-auto px-4 py-16">
-        <h1 className="text-4xl font-extrabold text-gray-900 mb-8">
-          How Property Tax Protests Work in Texas
+        <h1 className="text-4xl font-extrabold tracking-tight text-ink">
+          How PropFight works
         </h1>
 
-        <div className="prose prose-lg max-w-none text-gray-700 space-y-6">
+        <div className="mt-8 space-y-6 text-body text-lg leading-relaxed">
           <p>
-            Every year, your county appraisal district determines the market
-            value of your property. This appraised value is what your property
-            taxes are based on. If the appraisal is too high, you&apos;re paying
-            more than your fair share.
+            Two numbers define what you pay in property taxes: what the market
+            thinks your home is worth, and what your county appraisal district
+            says it&apos;s worth. When the county&apos;s number runs ahead of
+            the market&apos;s, you pay taxes on value that isn&apos;t there.
+            PropFight exists to make that gap visible — and actionable.
           </p>
 
-          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">
-            Your Right to Protest
+          <h2 className="text-2xl font-bold text-ink pt-4">
+            The variance check
           </h2>
           <p>
-            Texas Property Tax Code gives every property owner the right to
-            protest their appraised value. You can file a protest with the
-            Appraisal Review Board (ARB) by <strong>May 15th</strong> each year
-            (or 30 days after the notice is mailed, whichever is later).
+            For every property we cover, we pull the appraisal district&apos;s
+            latest taxable value from public county records and pair it with a
+            current automated market valuation (the same kind of estimate you
+            see on Zillow or Redfin). The difference, expressed as a percent of
+            the market estimate, is your <strong>variance</strong>:
+          </p>
+          <div className="bg-surface border border-line rounded-xl p-6 text-center text-ink font-semibold">
+            variance = (taxable value − market estimate) ÷ market estimate
+          </div>
+          <p>
+            A variance of <span className="text-bad font-semibold">+9%</span>{" "}
+            means the county taxes your home as if it were worth 9% more than
+            the market says. We then benchmark your gap against the average for
+            your county and for every county in our dataset, so you know
+            whether your number is normal or an outlier worth fighting.
           </p>
 
-          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">
-            The &quot;Unequal Appraisal&quot; Argument
+          <h2 className="text-2xl font-bold text-ink pt-4" id="protest">
+            Your right to protest
           </h2>
           <p>
-            The most powerful protest strategy is <strong>unequal appraisal</strong>
-            (also called &quot;equity&quot;). This argument says: &quot;My property is
-            assessed at a higher value per square foot than comparable properties
-            in my area.&quot;
+            Every Texas property owner has the right to protest their appraisal
+            each year — for free, without a lawyer. The deadline is generally{" "}
+            <strong>May 15</strong> (or 30 days after your appraisal notice is
+            delivered, whichever is later). You file with your county appraisal
+            district, then make your case informally with an appraiser or
+            formally before the Appraisal Review Board (ARB).
           </p>
-          <p>
-            This works because Texas law requires that properties be appraised
-            equally and uniformly. If your neighbor&apos;s similar home is
-            assessed at $120/sqft but yours is at $150/sqft, you have a strong
-            case for reduction.
-          </p>
-
-          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">
-            How PropFight Helps
-          </h2>
-          <ol className="list-decimal list-inside space-y-3">
+          <p>Two arguments consistently work:</p>
+          <ul className="list-disc pl-6 space-y-3">
             <li>
-              <strong>Find your property</strong> -- We pull your current
-              appraisal data from the Parker County Appraisal District (PCAD).
+              <strong className="text-ink">
+                Unequal appraisal (Tax Code §41.43(b)(3)).
+              </strong>{" "}
+              If comparable homes are assessed at a lower value per square foot
+              than yours, you&apos;re entitled to a reduction to the median of
+              the comparables — even if your value matches the market.
+              This is the strongest and most overlooked argument.
             </li>
             <li>
-              <strong>Identify comparables</strong> -- We find 10-20 similar
-              properties in your area (same subdivision, similar size and age).
-            </li>
-            <li>
-              <strong>Calculate your $/sqft</strong> -- We compare your assessed
-              value per square foot against the median of comparable properties.
-            </li>
-            <li>
-              <strong>Generate your protest packet</strong> -- Download a
-              ready-to-present analysis showing the unequal appraisal with
-              specific comparable properties and data.
-            </li>
-          </ol>
-
-          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">
-            Filing Your Protest
-          </h2>
-          <p>For Parker County, you can file a protest:</p>
-          <ul className="list-disc list-inside space-y-2">
-            <li>
-              <strong>Online:</strong> Through the PCAD website
-            </li>
-            <li>
-              <strong>By mail:</strong> Send a completed Notice of Protest form
-              to the Parker County Appraisal District
-            </li>
-            <li>
-              <strong>In person:</strong> Visit the PCAD office in Weatherford,
-              TX
+              <strong className="text-ink">Market value over-appraisal.</strong>{" "}
+              If recent sales of similar homes show your appraised value is
+              simply above market, the district must justify its number against
+              real transactions.
             </li>
           </ul>
           <p>
-            The deadline is typically <strong>May 15th</strong> or 30 days after
-            the date your appraisal notice was mailed, whichever is later.
+            PropFight builds both cases for you: the comparable-assessment
+            table for the equity argument, and the recent-sales evidence for
+            the market argument, bundled into a printable packet you can hand
+            to the ARB.
           </p>
 
-          <h2 className="text-2xl font-bold text-gray-900 mt-10 mb-4">
-            What to Expect at the Hearing
+          <h2 className="text-2xl font-bold text-ink pt-4">
+            Where the data comes from
+          </h2>
+          <ul className="list-disc pl-6 space-y-3">
+            <li>
+              <strong className="text-ink">Appraisal records:</strong> scraped
+              on a schedule from county appraisal district public data
+              (property characteristics, values, exemptions, deed history).
+            </li>
+            <li>
+              <strong className="text-ink">Market estimates:</strong>{" "}
+              third-party automated valuation models (Zillow-style estimates),
+              refreshed regularly. These are statistical estimates, not
+              appraisals.
+            </li>
+            <li>
+              <strong className="text-ink">Sales evidence:</strong> recently
+              sold listings for comparable homes in your area over the last 18
+              months.
+            </li>
+          </ul>
+
+          <h2 className="text-2xl font-bold text-ink pt-4" id="faq">
+            The honest caveats
           </h2>
           <p>
-            After filing, you&apos;ll be scheduled for an informal hearing with
-            an appraiser. Bring your PropFight protest packet showing comparable
-            properties and their assessed values. Most cases are resolved at this
-            informal stage. If not, you can proceed to a formal ARB hearing.
+            Automated estimates can be wrong on unusual homes. Taxable value
+            reflects exemptions and homestead caps, so a low variance can hide
+            a high appraised value (we show both). And a protest is an
+            argument, not a formula — the packet gives you the evidence, but
+            outcomes depend on your hearing. PropFight is an information tool,
+            not legal or tax advice.
           </p>
+        </div>
 
-          <div className="mt-12 bg-[#1a56db]/5 rounded-xl p-8">
-            <h3 className="text-xl font-bold text-[#1a56db] mb-3">
-              Ready to check your property?
-            </h3>
-            <p className="text-gray-700 mb-4">
-              Search your address to see if you&apos;re overappraised compared
-              to your neighbors.
-            </p>
-            <Link
-              href="/"
-              className="inline-block px-6 py-3 bg-[#1a56db] text-white font-semibold rounded-lg hover:bg-[#1544b8] transition-colors"
-            >
-              Search Your Property
-            </Link>
-          </div>
+        <div className="mt-12 bg-gradient-to-br from-brand to-brand-deep rounded-2xl p-8 text-center">
+          <h2 className="text-xl font-extrabold text-white">
+            See your home&apos;s variance
+          </h2>
+          <p className="mt-2 text-white/80 text-sm">
+            The lookup is free and takes ten seconds.
+          </p>
+          <Link
+            href="/"
+            className="mt-5 inline-block px-6 py-2.5 bg-white text-brand font-bold rounded-lg text-sm hover:bg-accent-wash transition-colors"
+          >
+            Look up an address
+          </Link>
         </div>
       </article>
-
-      <footer className="border-t border-gray-100 py-8">
-        <div className="max-w-6xl mx-auto px-4 text-center text-sm text-gray-500">
-          <p>
-            &copy; {new Date().getFullYear()} PropFight. For informational
-            purposes only -- not legal or tax advice.
-          </p>
-        </div>
-      </footer>
     </main>
   );
 }
